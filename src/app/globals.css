@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+
+    /* Custom canvas colors */
+    --canvas: 0 0% 98%;
+    --canvas-border: 214.3 31.8% 91.4%;
+    --toolbar: 0 0% 100%;
+    --toolbar-border: 214.3 31.8% 91.4%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 94.1%;
+
+    /* Custom canvas colors for dark mode */
+    --canvas: 222.2 84% 4.9%;
+    --canvas-border: 217.2 32.6% 17.5%;
+    --toolbar: 222.2 84% 4.9%;
+    --toolbar-border: 217.2 32.6% 17.5%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1;
+  }
+
+  /* Custom scrollbar styles */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-muted;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded bg-border;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+
+  /* Canvas specific styles */
+  .canvas-container {
+    @apply relative overflow-hidden rounded-lg border border-canvas-border bg-canvas;
+    box-shadow:
+      0 4px 6px -1px rgb(0 0 0 / 0.1),
+      0 2px 4px -2px rgb(0 0 0 / 0.1);
+  }
+
+  .canvas-container canvas {
+    @apply block;
+  }
+
+  /* Toolbar styles */
+  .toolbar {
+    @apply border-toolbar-border bg-toolbar;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Layer panel styles */
+  .layer-panel {
+    @apply border-border bg-card;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Property panel styles */
+  .property-panel {
+    @apply border-border bg-card;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Custom focus styles */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+
+  /* Animation utilities */
+  .animate-fade-in {
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .animate-slide-in {
+    animation: slideIn 0.2s ease-out;
+  }
+
+  /* Custom animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateY(-10px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* Loading spinner */
+  .loading-spinner {
+    @apply animate-spin rounded-full border-2 border-muted border-t-primary;
+  }
+
+  /* Grid pattern for canvas background */
+  .canvas-grid {
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Selection styles */
+  .selection-box {
+    @apply border-2 border-primary bg-primary/10;
+    pointer-events: none;
+  }
+
+  /* Transform handles */
+  .transform-handle {
+    @apply h-2 w-2 cursor-pointer rounded-full border border-primary bg-white;
+    position: absolute;
+  }
+
+  .transform-handle:hover {
+    @apply bg-primary;
+  }
+
+  /* Text editor overlay */
+  .text-editor-overlay {
+    @apply absolute inset-0 z-50 flex items-center justify-center bg-black/50;
+  }
+
+  .text-editor-modal {
+    @apply rounded-lg border border-border bg-background p-4 shadow-lg;
+    min-width: 300px;
+  }
+
+  /* Color picker styles */
+  .color-picker {
+    @apply grid grid-cols-5 gap-2 p-2;
+  }
+
+  .color-swatch {
+    @apply h-8 w-8 cursor-pointer rounded border border-border transition-transform;
+  }
+
+  .color-swatch:hover {
+    @apply scale-110;
+  }
+
+  .color-swatch.active {
+    @apply ring-2 ring-primary ring-offset-2;
+  }
+
+  /* Font preview */
+  .font-preview {
+    @apply text-sm leading-tight;
+  }
+
+  /* History indicator */
+  .history-indicator {
+    @apply flex items-center gap-2 text-xs text-muted-foreground;
+  }
+
+  .history-step {
+    @apply h-2 w-2 cursor-pointer rounded-full bg-muted transition-colors;
+  }
+
+  .history-step.active {
+    @apply bg-primary;
+  }
+
+  .history-step.available {
+    @apply bg-muted-foreground/50;
+  }
+
+  /* Responsive utilities */
+  @media (max-width: 768px) {
+    .canvas-container {
+      @apply rounded-none border-0;
+    }
+
+    .toolbar {
+      @apply rounded-none border-b-0;
+    }
+  }
+
+  /* Print styles */
+  @media print {
+    .toolbar,
+    .layer-panel,
+    .property-panel {
+      @apply hidden;
+    }
+
+    .canvas-container {
+      @apply border-0 shadow-none;
+    }
+  }
+}
