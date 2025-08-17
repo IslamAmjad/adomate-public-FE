@@ -56,9 +56,7 @@ export function Toolbar() {
   } = useAppStore()
 
   const selectedLayer = layers.layers.find((layer) => layer.id === selectedLayerId)
-  console.log("🚀 ~ Toolbar ~ selectedLayer:", selectedLayer)
-  console.log("🚀 ~ Toolbar ~ layers count:", layers.layers.length)
-  console.log("🚀 ~ Toolbar ~ selectedLayerId:", selectedLayerId)
+
   const canUndo = history.currentIndex > 0
   const canRedo = history.currentIndex < history.steps.length - 1
 
@@ -66,52 +64,37 @@ export function Toolbar() {
   const {
     toggleSnapToGrid,
     toggleSnapToCenter,
-    toggleGrid,
-    getSnappingState
+    toggleGrid
   } = useSnappingControls()
 
   const handleAddText = () => {
-    console.log("🚀 ~ Toolbar ~ handleAddText called")
     const newLayer = createDefaultTextLayer()
-    console.log("🚀 ~ Toolbar ~ newLayer created:", JSON.stringify(newLayer, null, 2))
     addTextLayer(newLayer)
-    console.log("🚀 ~ Toolbar ~ addTextLayer called")
   }
 
   const handleZoomIn = () => {
-    console.log("🚀 ~ Toolbar ~ handleZoomIn called, current zoom:", canvas.zoom)
     const newZoom = Math.min(canvas.zoom * 1.2, CANVAS_CONFIG.maxZoom)
-    console.log("🚀 ~ Toolbar ~ newZoom calculated:", newZoom)
     setCanvas({ ...canvas, zoom: newZoom })
     setZoomValue(Math.round(newZoom * 100))
-    console.log("🚀 ~ Toolbar ~ zoom updated in store")
   }
 
   const handleZoomOut = () => {
-    console.log("🚀 ~ Toolbar ~ handleZoomOut called, current zoom:", canvas.zoom)
     const newZoom = Math.max(canvas.zoom / 1.2, CANVAS_CONFIG.minZoom)
-    console.log("🚀 ~ Toolbar ~ newZoom calculated:", newZoom)
     setCanvas({ ...canvas, zoom: newZoom })
     setZoomValue(Math.round(newZoom * 100))
-    console.log("🚀 ~ Toolbar ~ zoom updated in store")
   }
 
   const handleZoomChange = (value: number[]) => {
-    console.log("🚀 ~ Toolbar ~ handleZoomChange called with:", value)
     if (value[0] !== undefined) {
       const newZoom = value[0] / 100
-      console.log("🚀 ~ Toolbar ~ newZoom calculated:", newZoom)
       setCanvas({ ...canvas, zoom: newZoom })
       setZoomValue(value[0])
-      console.log("🚀 ~ Toolbar ~ zoom updated in store")
     }
   }
 
   const handleResetZoom = () => {
-    console.log("🚀 ~ Toolbar ~ handleResetZoom called")
     setCanvas({ ...canvas, zoom: 1 })
     setZoomValue(100)
-    console.log("🚀 ~ Toolbar ~ zoom reset in store")
   }
 
   // Snapping functions are now handled by the useSnappingControls hook

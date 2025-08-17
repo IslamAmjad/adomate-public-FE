@@ -38,7 +38,6 @@ export const useCanvasEffects = (
 
   // Sync layers when they change
   useEffect(() => {
-    console.log('🚀 ~ CanvasEditor ~ layers useEffect triggered')
     console.log(
       '🚀 ~ CanvasEditor ~ isInitializedRef.current:',
       isInitializedRef.current
@@ -157,7 +156,6 @@ export const useCanvasEffects = (
 
   // Update canvas properties when they change
   useEffect(() => {
-    console.log('🚀 ~ CanvasEditor ~ canvas properties useEffect triggered')
     console.log(
       '🚀 ~ CanvasEditor ~ fabricCanvasRef.current:',
       !!fabricCanvasRef.current
@@ -223,7 +221,6 @@ export const useCanvasEffects = (
       return
     }
 
-    console.log('🚀 ~ CanvasEditor ~ updating canvas dimensions and properties')
     fabricCanvas.setDimensions({
       width: canvas.dimensions.width,
       height: canvas.dimensions.height,
@@ -252,7 +249,6 @@ export const useCanvasEffects = (
       center.top - center.top * canvas.zoom,
     ])
     fabricCanvas.renderAll()
-    console.log('🚀 ~ CanvasEditor ~ canvas properties updated')
   }, [
     canvas.dimensions,
     canvas.backgroundColor,

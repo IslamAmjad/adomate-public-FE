@@ -35,9 +35,6 @@ export const CanvasEditor = forwardRef<HTMLCanvasElement, CanvasEditorProps>(
       cleanup
     )
 
-    // Debug grid state
-    console.log('🔍 [GRID DEBUG] showGrid state:', canvas.showGrid)
-
     return (
       <div className={`relative ${className || ''}`}>
         <canvas

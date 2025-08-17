@@ -31,7 +31,7 @@ interface FabricObjectWithData {
 export const useCanvasSync = (
   fabricCanvasRef: React.MutableRefObject<Canvas | null>
 ) => {
-  const { layers } = useAppStore()
+  const { layers, updateLayer } = useAppStore()
   const { getEffectiveFontSize } = useCanvasTransformState()
   const { isScaling, isRecentlyModified } = useCanvasScaling()
 
@@ -42,7 +42,6 @@ export const useCanvasSync = (
 
     // Don't sync during scaling operations
     if (isScaling()) {
-      console.log(`🔧 [SYNC DEBUG] Skipping sync during scaling operation`)
       return
     }
 
@@ -361,10 +360,25 @@ export const useCanvasSync = (
         }
 
         fabricCanvas.add(textObject)
+
+        // Update layer dimensions with actual text object dimensions
+        const actualWidth = textObject.width || 0
+        const actualHeight = textObject.height || 0
+
+        if (actualWidth > 0 && actualHeight > 0) {
+          updateLayer(layer.id, {
+            dimensions: {
+              width: actualWidth,
+              height: actualHeight,
+            },
+          })
+        }
+
         console.log(`🔧 [SYNC DEBUG] Added object to canvas:`, {
           layerId: layer.id,
           isVisible: layer.isVisible,
           objectVisible: textObject.visible,
+          dimensions: { width: actualWidth, height: actualHeight },
         })
 
         // If the new object is hidden or locked, make sure it's not selected

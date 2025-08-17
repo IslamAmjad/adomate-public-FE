@@ -29,40 +29,46 @@ import {
 } from '../hooks'
 
 export function PropertyPanel() {
-  const {
-    layers,
-    selectedLayerId,
-    updateTextLayer,
-    toggleLayerVisibility,
-    lockLayer,
-  } = useAppStore()
+  // Get selected layer ID and layers separately to avoid infinite loops
+  const storeSelectedLayerId = useAppStore((state) => state.layers.selectedLayerId)
+  const storeLayers = useAppStore((state) => state.layers.layers)
+  const updateTextLayer = useAppStore((state) => state.updateTextLayer)
+  const toggleLayerVisibility = useAppStore((state) => state.toggleLayerVisibility)
+  const lockLayer = useAppStore((state) => state.lockLayer)
 
   // Use the main property panel hook
   const {
-    selectedLayer,
-    shouldShowEmptyState
   } = usePropertyPanel()
+
+  // Get the selected layer from store
+  const directSelectedLayer = storeLayers.find(
+    (layer) => layer.id === storeSelectedLayerId
+  )
+
+
+
+
 
   // Use specialized hooks for different functionality
   const { state: contentState, handlers: contentHandlers } = useContentAndColor(
-    selectedLayer,
+    directSelectedLayer,
     updateTextLayer
   )
 
   const { config: typographyConfig, handlers: typographyHandlers } = useTypographyControls(
-    selectedLayer,
+    directSelectedLayer,
     updateTextLayer
   )
 
   const layerOperations = useLayerOperations(
-    selectedLayer,
+    directSelectedLayer,
     toggleLayerVisibility,
     lockLayer,
     updateTextLayer
   )
 
   // Show empty state if no layer is selected
-  if (shouldShowEmptyState()) {
+  if (!directSelectedLayer) {
     return (
       <div className="flex h-full flex-col border-l border-border bg-background">
         <div className="flex items-center justify-between border-b border-border p-4">
@@ -92,7 +98,7 @@ export function PropertyPanel() {
             onClick={layerOperations.handleVisibilityToggle}
             className="h-8 w-8 p-0"
           >
-            {selectedLayer?.isVisible ? (
+            {directSelectedLayer?.isVisible ? (
               <Eye className="h-4 w-4" />
             ) : (
               <EyeOff className="h-4 w-4" />
@@ -104,7 +110,7 @@ export function PropertyPanel() {
             onClick={layerOperations.handleLockToggle}
             className="h-8 w-8 p-0"
           >
-            {selectedLayer?.isLocked ? (
+            {directSelectedLayer?.isLocked ? (
               <Lock className="h-4 w-4" />
             ) : (
               <Unlock className="h-4 w-4" />
@@ -125,6 +131,7 @@ export function PropertyPanel() {
               onChange={(e) => contentHandlers.handleTextChange(e.target.value)}
               placeholder="Enter text..."
               className="w-full"
+              disabled={directSelectedLayer?.isLocked}
             />
           </div>
         </div>
@@ -137,8 +144,9 @@ export function PropertyPanel() {
           <div className="space-y-2">
             <label className="text-xs text-muted-foreground">Font Family</label>
             <Select
-              value={selectedLayer?.fontFamily || ''}
+              value={directSelectedLayer?.fontFamily || ''}
               onValueChange={typographyHandlers.handleFontFamilyChange}
+              disabled={directSelectedLayer?.isLocked}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -158,16 +166,17 @@ export function PropertyPanel() {
             <div className="flex items-center justify-between">
               <label className="text-xs text-muted-foreground">Font Size</label>
               <span className="text-xs text-muted-foreground">
-                {selectedLayer?.fontSize}px
+                {directSelectedLayer?.fontSize}px
               </span>
             </div>
             <Slider
-              value={[selectedLayer?.fontSize || 16]}
+              value={[directSelectedLayer?.fontSize || 16]}
               onValueChange={typographyHandlers.handleFontSizeChange}
               min={typographyConfig.fontSizeRange.min}
               max={typographyConfig.fontSizeRange.max}
               step={typographyConfig.fontSizeRange.step}
               className="w-full"
+              disabled={directSelectedLayer?.isLocked}
             />
           </div>
 
@@ -175,8 +184,9 @@ export function PropertyPanel() {
           <div className="space-y-2">
             <label className="text-xs text-muted-foreground">Font Weight</label>
             <Select
-              value={selectedLayer?.fontWeight.toString() || '400'}
+              value={directSelectedLayer?.fontWeight.toString() || '400'}
               onValueChange={typographyHandlers.handleFontWeightChange}
+              disabled={directSelectedLayer?.isLocked}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -198,16 +208,17 @@ export function PropertyPanel() {
                 Line Height
               </label>
               <span className="text-xs text-muted-foreground">
-                {((selectedLayer?.lineHeight || 1.2) * 100).toFixed(0)}%
+                {((directSelectedLayer?.lineHeight || 1.2) * 100).toFixed(0)}%
               </span>
             </div>
             <Slider
-              value={[(selectedLayer?.lineHeight || 1.2) * 100]}
+              value={[(directSelectedLayer?.lineHeight || 1.2) * 100]}
               onValueChange={typographyHandlers.handleLineHeightChange}
               min={typographyConfig.lineHeightRange.min}
               max={typographyConfig.lineHeightRange.max}
               step={typographyConfig.lineHeightRange.step}
               className="w-full"
+              disabled={directSelectedLayer?.isLocked}
             />
           </div>
 
@@ -218,16 +229,17 @@ export function PropertyPanel() {
                 Letter Spacing
               </label>
               <span className="text-xs text-muted-foreground">
-                {selectedLayer?.letterSpacing}px
+                {directSelectedLayer?.letterSpacing}px
               </span>
             </div>
             <Slider
-              value={[selectedLayer?.letterSpacing || 0]}
+              value={[directSelectedLayer?.letterSpacing || 0]}
               onValueChange={typographyHandlers.handleLetterSpacingChange}
               min={typographyConfig.letterSpacingRange.min}
               max={typographyConfig.letterSpacingRange.max}
               step={typographyConfig.letterSpacingRange.step}
               className="w-full"
+              disabled={directSelectedLayer?.isLocked}
             />
           </div>
         </div>
@@ -247,12 +259,14 @@ export function PropertyPanel() {
                 value={contentState.localColor}
                 onChange={(e) => contentHandlers.handleColorChange(e.target.value)}
                 className="h-8 w-12 rounded border p-1"
+                disabled={directSelectedLayer?.isLocked}
               />
               <Input
                 value={contentState.localColor}
                 onChange={(e) => contentHandlers.handleColorChange(e.target.value)}
                 className="flex-1"
                 placeholder="#000000"
+                disabled={directSelectedLayer?.isLocked}
               />
             </div>
           </div>
@@ -262,16 +276,17 @@ export function PropertyPanel() {
             <div className="flex items-center justify-between">
               <label className="text-xs text-muted-foreground">Opacity</label>
               <span className="text-xs text-muted-foreground">
-                {Math.round((selectedLayer?.opacity || 1) * 100)}%
+                {Math.round((directSelectedLayer?.opacity || 1) * 100)}%
               </span>
             </div>
             <Slider
-              value={[(selectedLayer?.opacity || 1) * 100]}
+              value={[(directSelectedLayer?.opacity || 1) * 100]}
               onValueChange={typographyHandlers.handleOpacityChange}
               min={typographyConfig.opacityRange.min}
               max={typographyConfig.opacityRange.max}
               step={typographyConfig.opacityRange.step}
               className="w-full"
+              disabled={directSelectedLayer?.isLocked}
             />
           </div>
         </div>
@@ -282,86 +297,37 @@ export function PropertyPanel() {
           <div className="flex items-center gap-1">
             <Button
               variant={
-                selectedLayer?.alignment === 'left' ? 'default' : 'outline'
+                directSelectedLayer?.alignment === 'left' ? 'default' : 'outline'
               }
               size="sm"
               onClick={() => typographyHandlers.handleAlignmentChange('left')}
               className="flex-1"
+              disabled={directSelectedLayer?.isLocked}
             >
               <AlignLeft className="h-4 w-4" />
             </Button>
             <Button
               variant={
-                selectedLayer?.alignment === 'center' ? 'default' : 'outline'
+                directSelectedLayer?.alignment === 'center' ? 'default' : 'outline'
               }
               size="sm"
               onClick={() => typographyHandlers.handleAlignmentChange('center')}
               className="flex-1"
+              disabled={directSelectedLayer?.isLocked}
             >
               <AlignCenter className="h-4 w-4" />
             </Button>
             <Button
               variant={
-                selectedLayer?.alignment === 'right' ? 'default' : 'outline'
+                directSelectedLayer?.alignment === 'right' ? 'default' : 'outline'
               }
               size="sm"
               onClick={() => typographyHandlers.handleAlignmentChange('right')}
               className="flex-1"
+              disabled={directSelectedLayer?.isLocked}
             >
               <AlignRight className="h-4 w-4" />
             </Button>
-          </div>
-        </div>
-
-        {/* Transform */}
-        <div className="space-y-3">
-          <h4 className="text-sm font-medium text-foreground">Transform</h4>
-
-          {/* Position */}
-          <div className="space-y-2">
-            <label className="text-xs text-muted-foreground">Position</label>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">X</label>
-                <Input
-                  type="number"
-                  value={Math.round(selectedLayer?.position.x || 0)}
-                  onChange={(e) =>
-                    layerOperations.handlePositionChange('x', parseFloat(e.target.value) || 0)
-                  }
-                  className="w-full"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Y</label>
-                <Input
-                  type="number"
-                  value={Math.round(selectedLayer?.position.y || 0)}
-                  onChange={(e) =>
-                    layerOperations.handlePositionChange('y', parseFloat(e.target.value) || 0)
-                  }
-                  className="w-full"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Rotation */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs text-muted-foreground">Rotation</label>
-              <span className="text-xs text-muted-foreground">
-                {Math.round(selectedLayer?.rotation || 0)}°
-              </span>
-            </div>
-            <Slider
-              value={[selectedLayer?.rotation || 0]}
-              onValueChange={typographyHandlers.handleRotationChange}
-              min={typographyConfig.rotationRange.min}
-              max={typographyConfig.rotationRange.max}
-              step={typographyConfig.rotationRange.step}
-              className="w-full"
-            />
           </div>
         </div>
 
@@ -370,8 +336,17 @@ export function PropertyPanel() {
           <h4 className="text-sm font-medium text-foreground">Layer Info</h4>
           <div className="space-y-2 text-xs text-muted-foreground">
             {(() => {
-              const layerInfo = layerOperations.getLayerInfo()
-              if (!layerInfo) return null
+              if (!directSelectedLayer) return null
+
+              const layerInfo = {
+                id: `${directSelectedLayer.id.slice(0, 8)}...`,
+                createdAt: new Date(directSelectedLayer.createdAt).toLocaleDateString(),
+                updatedAt: new Date(directSelectedLayer.updatedAt).toLocaleDateString(),
+                dimensions: {
+                  width: Math.round(directSelectedLayer.dimensions.width),
+                  height: Math.round(directSelectedLayer.dimensions.height),
+                },
+              }
 
               return (
                 <>

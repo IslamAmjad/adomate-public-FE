@@ -182,12 +182,7 @@ export const useAppStore = create<AppState>()(
 
       // Computed states
       get selectedLayerId() {
-        const layerId = get().layers.selectedLayerId
-        console.log(
-          '🚀 ~ Store ~ selectedLayerId getter called, returning:',
-          layerId
-        )
-        return layerId
+        return get().layers.selectedLayerId
       },
 
       get selectedLayer() {
@@ -263,16 +258,7 @@ export const useAppStore = create<AppState>()(
           updatedAt: Date.now(),
         }
 
-        console.log(
-          '🚀 ~ Store ~ newLayer created:',
-          JSON.stringify(newLayer, null, 2)
-        )
-
         set((state) => {
-          console.log(
-            '🚀 ~ Store ~ set callback called, current layers:',
-            state.layers.layers.length
-          )
           const newLayers = [...state.layers.layers, newLayer]
           const newLayerOrder = [...state.layers.layerOrder, newLayer.id]
 
@@ -292,9 +278,7 @@ export const useAppStore = create<AppState>()(
           return newState
         })
 
-        console.log('🚀 ~ Store ~ addHistoryStep called')
         get().addHistoryStep('Added text layer')
-        console.log('🚀 ~ Store ~ addTextLayer completed')
       },
 
       updateTextLayer: (id: string, updates: Partial<TextLayer>) => {
@@ -326,8 +310,6 @@ export const useAppStore = create<AppState>()(
           )
           return newState
         })
-
-        console.log('🚀 ~ Store ~ updateTextLayer completed')
       },
 
       removeTextLayer: (id: string) => {
@@ -349,7 +331,6 @@ export const useAppStore = create<AppState>()(
       },
 
       selectLayer: (id: string | null) => {
-        console.log('🚀 ~ Store ~ selectLayer called with:', id)
         set((state) => ({
           layers: {
             ...state.layers,
@@ -359,7 +340,6 @@ export const useAppStore = create<AppState>()(
       },
 
       setMultiSelect: (layerIds: string[]) => {
-        console.log('🚀 ~ Store ~ setMultiSelect called with:', layerIds)
         set((state) => ({
           layers: {
             ...state.layers,
@@ -369,7 +349,6 @@ export const useAppStore = create<AppState>()(
       },
 
       addToMultiSelect: (layerId: string) => {
-        console.log('🚀 ~ Store ~ addToMultiSelect called with:', layerId)
         set((state) => ({
           layers: {
             ...state.layers,
@@ -381,7 +360,6 @@ export const useAppStore = create<AppState>()(
       },
 
       removeFromMultiSelect: (layerId: string) => {
-        console.log('🚀 ~ Store ~ removeFromMultiSelect called with:', layerId)
         set((state) => ({
           layers: {
             ...state.layers,
@@ -393,7 +371,6 @@ export const useAppStore = create<AppState>()(
       },
 
       clearMultiSelect: () => {
-        console.log('🚀 ~ Store ~ clearMultiSelect called')
         set((state) => ({
           layers: {
             ...state.layers,
@@ -480,7 +457,6 @@ export const useAppStore = create<AppState>()(
       },
 
       setSelectedLayerId: (id: string | null) => {
-        console.log('🚀 ~ Store ~ setSelectedLayerId called with:', id)
         set((state) => ({
           layers: {
             ...state.layers,
@@ -677,7 +653,6 @@ export const useAppStore = create<AppState>()(
 
       // Persistence actions
       saveDesign: () => {
-        console.log('🚀 ~ Store ~ saveDesign called')
         const { layers, canvas, imageUpload } = get()
         const design = {
           layers: layers.layers,
@@ -685,25 +660,16 @@ export const useAppStore = create<AppState>()(
           canvasDimensions: canvas.dimensions,
           backgroundImage: imageUpload.uploadedImage,
         }
-        console.log(
-          '🚀 ~ Store ~ saving design to localStorage:',
-          JSON.stringify(design, null, 2)
-        )
 
         saveToLocalStorage(STORAGE_KEYS.design, design)
-        console.log('🚀 ~ Store ~ design saved to localStorage')
       },
 
       loadDesign: () => {
-        console.log('🚀 ~ Store ~ loadDesign called')
         const design = loadFromLocalStorage(
           STORAGE_KEYS.design,
           null
         ) as SavedDesign | null
-        console.log(
-          '🚀 ~ Store ~ loaded design from localStorage:',
-          JSON.stringify(design, null, 2)
-        )
+
         if (design) {
           set((state) => ({
             layers: {
@@ -721,9 +687,6 @@ export const useAppStore = create<AppState>()(
               uploadedImage: design.backgroundImage || null,
             },
           }))
-          console.log('🚀 ~ Store ~ design loaded into state')
-        } else {
-          console.log('🚀 ~ Store ~ no design found in localStorage')
         }
       },
 
@@ -768,10 +731,8 @@ useAppStore.subscribe(
   }),
   (state) => {
     if (state.settings.autoSave) {
-      console.log('🚀 ~ Store ~ auto-save subscription triggered')
       // Debounced save
       setTimeout(() => {
-        console.log('🚀 ~ Store ~ auto-save subscription calling saveDesign')
         useAppStore.getState().saveDesign()
       }, 1000)
     }

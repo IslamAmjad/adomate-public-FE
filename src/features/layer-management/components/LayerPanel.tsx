@@ -11,7 +11,6 @@ import {
 } from '@/shared/components/ui/dropdown-menu'
 import { Input } from '@/shared/components/ui/input'
 import { cn } from '@/shared/utils/cn'
-import type { TextLayer } from '@/types'
 import {
   Copy,
   Eye,
@@ -43,10 +42,6 @@ export function LayerPanel() {
   // Subscribe directly to the selectedLayerId and multiSelect
   const selectedLayerId = useAppStore((state) => state.layers.selectedLayerId)
   const multiSelect = useAppStore((state) => state.layers.multiSelect)
-
-  console.log("🚀 ~ LayerPanel ~ selectedLayerId:", selectedLayerId)
-  console.log("🚀 ~ LayerPanel ~ multiSelect:", multiSelect)
-  console.log("🚀 ~ LayerPanel ~ layers.selectedLayerId:", layers.selectedLayerId)
 
   const filteredLayers = layers.layers.filter((layer) =>
     layer.text.toLowerCase().includes(searchTerm.toLowerCase())
@@ -121,10 +116,6 @@ export function LayerPanel() {
     }
 
     reorderLayers(newOrder)
-  }
-
-  const getLayerIcon = (layer: TextLayer) => {
-    return <Type className="h-4 w-4" />
   }
 
   return (
@@ -205,7 +196,7 @@ export function LayerPanel() {
                     'flex-shrink-0',
                     isSingleSelected ? 'text-primary' : isMultiSelected ? 'text-blue-500' : 'text-muted-foreground'
                   )}>
-                    {getLayerIcon(layer)}
+                    <Type className="h-4 w-4" />
                   </div>
 
                   {/* Layer Info */}
