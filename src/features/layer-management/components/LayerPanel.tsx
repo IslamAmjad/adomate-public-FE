@@ -52,7 +52,7 @@ export function LayerPanel() {
       // Multi-selection: add/remove from selection
       if (multiSelect.includes(layerId)) {
         // Remove from multi-selection
-        const newMultiSelect = multiSelect.filter(id => id !== layerId)
+        const newMultiSelect = multiSelect.filter((id) => id !== layerId)
         if (newMultiSelect.length === 1) {
           // If only one left, make it single selection
           selectLayer(newMultiSelect[0] || null)
@@ -125,7 +125,7 @@ export function LayerPanel() {
         <h3 className="text-lg font-semibold">Layers</h3>
         <div className="text-sm text-muted-foreground">
           {multiSelect.length > 0 ? (
-            <span className="text-blue-500 font-medium">
+            <span className="font-medium text-blue-500">
               {multiSelect.length} selected
             </span>
           ) : (
@@ -161,7 +161,8 @@ export function LayerPanel() {
         ) : (
           <div className="space-y-1 p-2">
             {filteredLayers.map((layer) => {
-              const isSelected = selectedLayerId === layer.id || multiSelect.includes(layer.id)
+              const isSelected =
+                selectedLayerId === layer.id || multiSelect.includes(layer.id)
               const isMultiSelected = multiSelect.includes(layer.id)
               const isSingleSelected = selectedLayerId === layer.id
               const canMoveUp = layers.layerOrder.indexOf(layer.id) > 0
@@ -179,7 +180,7 @@ export function LayerPanel() {
                       ? 'border-2 border-primary bg-primary/10 shadow-sm ring-2 ring-primary/20'
                       : isMultiSelected
                         ? 'border-2 border-blue-500 bg-blue-500/10 shadow-sm ring-2 ring-blue-500/20'
-                        : 'border border-transparent hover:bg-muted/50 hover:border-muted-foreground/20',
+                        : 'border border-transparent hover:border-muted-foreground/20 hover:bg-muted/50',
                     !layer.isVisible && 'opacity-50' // Dim hidden layers
                   )}
                   onClick={(e) => handleLayerSelect(layer.id, e)}
@@ -192,35 +193,57 @@ export function LayerPanel() {
                   }}
                 >
                   {/* Layer Icon */}
-                  <div className={cn(
-                    'flex-shrink-0',
-                    isSingleSelected ? 'text-primary' : isMultiSelected ? 'text-blue-500' : 'text-muted-foreground'
-                  )}>
+                  <div
+                    className={cn(
+                      'flex-shrink-0',
+                      isSingleSelected
+                        ? 'text-primary'
+                        : isMultiSelected
+                          ? 'text-blue-500'
+                          : 'text-muted-foreground'
+                    )}
+                  >
                     <Type className="h-4 w-4" />
                   </div>
 
                   {/* Layer Info */}
                   <div className="min-w-0 flex-1">
-                    <div className={cn(
-                      'truncate text-sm font-medium',
-                      isSingleSelected ? 'text-primary font-semibold' : isMultiSelected ? 'text-blue-500 font-semibold' : 'text-foreground',
-                      !layer.isVisible && 'text-muted-foreground' // Dim text for hidden layers
-                    )}>
+                    <div
+                      className={cn(
+                        'truncate text-sm font-medium',
+                        isSingleSelected
+                          ? 'font-semibold text-primary'
+                          : isMultiSelected
+                            ? 'font-semibold text-blue-500'
+                            : 'text-foreground',
+                        !layer.isVisible && 'text-muted-foreground' // Dim text for hidden layers
+                      )}
+                    >
                       {layer.text || 'Empty text'}
                     </div>
-                    <div className={cn(
-                      'text-xs',
-                      isSingleSelected ? 'text-primary/70' : isMultiSelected ? 'text-blue-500/70' : 'text-muted-foreground'
-                    )}>
+                    <div
+                      className={cn(
+                        'text-xs',
+                        isSingleSelected
+                          ? 'text-primary/70'
+                          : isMultiSelected
+                            ? 'text-blue-500/70'
+                            : 'text-muted-foreground'
+                      )}
+                    >
                       {layer.fontFamily} • {layer.fontSize}px
                     </div>
                   </div>
 
                   {/* Layer Controls */}
-                  <div className={cn(
-                    'flex items-center gap-1 transition-opacity',
-                    isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                  )}>
+                  <div
+                    className={cn(
+                      'flex items-center gap-1 transition-opacity',
+                      isSelected
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover:opacity-100'
+                    )}
+                  >
                     {/* Visibility Toggle */}
                     <Button
                       variant="ghost"

@@ -130,8 +130,12 @@ export const validateImageFile = (
     return { isValid: false, error: 'File size exceeds the maximum limit' }
   }
 
-  if (!APP_CONFIG.supportedFormats.includes(file.type as 'image/png')) {
-    return { isValid: false, error: 'Unsupported file format' }
+  const supportedFormats = ['image/png', 'image/jpeg', 'image/jpg']
+  if (!supportedFormats.includes(file.type)) {
+    return {
+      isValid: false,
+      error: 'Unsupported file format. Please use PNG, JPEG, or JPG.',
+    }
   }
 
   return { isValid: true }
@@ -155,6 +159,41 @@ export const getImageDimensions = (
     }
 
     img.src = url
+  })
+}
+
+export const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+
+    reader.onload = () => {
+      const result = reader.result as string
+      resolve(result)
+    }
+
+    reader.onerror = () => {
+      reject(new Error('Failed to convert file to base64'))
+    }
+
+    reader.readAsDataURL(file)
+  })
+}
+
+export const getImageDimensionsFromBase64 = (
+  base64Data: string
+): Promise<{ width: number; height: number }> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+
+    img.onload = () => {
+      resolve({ width: img.width, height: img.height })
+    }
+
+    img.onerror = () => {
+      reject(new Error('Failed to load image from base64'))
+    }
+
+    img.src = base64Data
   })
 }
 

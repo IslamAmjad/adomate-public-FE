@@ -55,17 +55,16 @@ export function Toolbar() {
     toggleLayerVisibility,
   } = useAppStore()
 
-  const selectedLayer = layers.layers.find((layer) => layer.id === selectedLayerId)
+  const selectedLayer = layers.layers.find(
+    (layer) => layer.id === selectedLayerId
+  )
 
   const canUndo = history.currentIndex > 0
   const canRedo = history.currentIndex < history.steps.length - 1
 
   // Use snapping controls hook
-  const {
-    toggleSnapToGrid,
-    toggleSnapToCenter,
-    toggleGrid
-  } = useSnappingControls()
+  const { toggleSnapToGrid, toggleSnapToCenter, toggleGrid } =
+    useSnappingControls()
 
   const handleAddText = () => {
     const newLayer = createDefaultTextLayer()

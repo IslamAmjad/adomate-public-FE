@@ -24,7 +24,8 @@ interface SavedDesign {
   layers: TextLayer[]
   layerOrder: string[]
   canvasDimensions: CanvasDimensions
-  backgroundImage: string | null
+  backgroundImage: string | null // This will now store base64 data
+  imageUploadState?: Partial<ImageUploadState> // Store additional image upload state
 }
 
 // Main application state interface
@@ -658,7 +659,13 @@ export const useAppStore = create<AppState>()(
           layers: layers.layers,
           layerOrder: layers.layerOrder,
           canvasDimensions: canvas.dimensions,
-          backgroundImage: imageUpload.uploadedImage,
+          backgroundImage: imageUpload.uploadedImage, // This will be base64 data
+          imageUploadState: {
+            uploadedImage: imageUpload.uploadedImage,
+            base64Data: imageUpload.base64Data,
+            dimensions: imageUpload.dimensions,
+            originalDimensions: imageUpload.originalDimensions,
+          },
         }
 
         saveToLocalStorage(STORAGE_KEYS.design, design)
@@ -685,6 +692,15 @@ export const useAppStore = create<AppState>()(
             imageUpload: {
               ...state.imageUpload,
               uploadedImage: design.backgroundImage || null,
+              ...(design.imageUploadState?.base64Data && {
+                base64Data: design.imageUploadState.base64Data,
+              }),
+              ...(design.imageUploadState?.dimensions && {
+                dimensions: design.imageUploadState.dimensions,
+              }),
+              ...(design.imageUploadState?.originalDimensions && {
+                originalDimensions: design.imageUploadState.originalDimensions,
+              }),
             },
           }))
         }

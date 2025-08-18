@@ -7,7 +7,7 @@ import {
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
 } from '@/shared/constants'
-import { getImageDimensions, validateImageFile } from '@/shared/utils'
+import { fileToBase64, getImageDimensions, validateImageFile } from '@/shared/utils'
 import {
   AlertCircle,
   CheckCircle,
@@ -52,8 +52,8 @@ export function ImageUpload() {
         // Get image dimensions
         const dimensions = await getImageDimensions(file)
 
-        // Create object URL
-        const imageUrl = URL.createObjectURL(file)
+        // Convert file to base64
+        const base64Data = await fileToBase64(file)
 
         // Complete upload
         clearInterval(progressInterval)
@@ -61,7 +61,8 @@ export function ImageUpload() {
           isUploading: false,
           progress: 100,
           error: null,
-          uploadedImage: imageUrl,
+          uploadedImage: base64Data, // Store base64 data instead of object URL
+          base64Data, // Store base64 data for persistence
           dimensions: {
             ...dimensions,
             aspectRatio: dimensions.width / dimensions.height,
@@ -79,7 +80,7 @@ export function ImageUpload() {
             lastModified: file.lastModified
           },
           dimensions,
-          imageUrl,
+          base64Data: `${base64Data.substring(0, 100)}...`, // Log first 100 chars for debugging
           aspectRatio: dimensions.width / dimensions.height
         })
       } catch (error) {
@@ -175,7 +176,7 @@ export function ImageUpload() {
         onKeyDown={handleKeyDown}
         tabIndex={0}
         role="button"
-        aria-label="Upload PNG image"
+        aria-label="Upload image"
       >
         {/* Upload Icon */}
         <div className="flex flex-col items-center space-y-4">
@@ -218,10 +219,10 @@ export function ImageUpload() {
             ) : (
               <>
                 <h3 className="text-lg font-semibold text-foreground">
-                  Upload PNG Image
+                  Upload Image
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Drag and drop your PNG image here, or click to browse
+                  Drag and drop your image here, or click to browse
                 </p>
               </>
             )}
@@ -230,7 +231,7 @@ export function ImageUpload() {
           {/* File Requirements */}
           {!isUploading && !hasError && (
             <div className="space-y-1 text-center text-xs text-muted-foreground">
-              <p>Supported format: PNG only</p>
+              <p>Supported formats: PNG, JPEG, JPG</p>
               <p>
                 Maximum size:{' '}
                 {(APP_CONFIG.maxFileSize / (1024 * 1024)).toFixed(1)}MB
@@ -263,7 +264,7 @@ export function ImageUpload() {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/png"
+        accept="image/png,image/jpeg,image/jpg"
         onChange={handleFileInputChange}
         className="hidden"
         disabled={isUploading}

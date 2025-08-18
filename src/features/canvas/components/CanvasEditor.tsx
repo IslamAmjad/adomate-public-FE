@@ -3,10 +3,7 @@
 import { useAppStore } from '@/lib/store'
 import { CANVAS_CONFIG } from '@/shared/constants'
 import { forwardRef } from 'react'
-import {
-  useCanvasEffects,
-  useCanvasInitialization,
-} from '../hooks'
+import { useCanvasEffects, useCanvasInitialization } from '../hooks'
 
 interface CanvasEditorProps {
   className?: string
@@ -23,7 +20,7 @@ export const CanvasEditor = forwardRef<HTMLCanvasElement, CanvasEditorProps>(
       isInitializedRef,
       initializeCanvas,
       loadBackgroundImage,
-      cleanup
+      cleanup,
     } = useCanvasInitialization()
 
     // Setup all effects and event handlers

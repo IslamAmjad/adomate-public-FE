@@ -93,10 +93,11 @@ export interface HistoryState {
 export interface ImageUploadState {
   isUploading: boolean
   error: string | null
-  uploadedImage: string | null
+  uploadedImage: string | null // This will now store base64 data
   originalDimensions: CanvasDimensions | null
   progress: number
   dimensions?: CanvasDimensions
+  base64Data?: string // Store the actual base64 data for persistence
 }
 
 // Export types

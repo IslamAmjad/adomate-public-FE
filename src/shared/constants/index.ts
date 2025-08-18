@@ -5,7 +5,7 @@ export const APP_CONFIG = {
   maxHistorySteps: 50,
   autosaveInterval: 30000, // 30 seconds
   maxFileSize: 10 * 1024 * 1024, // 10MB
-  supportedFormats: ['image/png'],
+  supportedFormats: ['image/png', 'image/jpeg', 'image/jpg'],
   defaultCanvasSize: {
     width: 800,
     height: 600,

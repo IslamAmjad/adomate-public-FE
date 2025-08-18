@@ -19,35 +19,34 @@ import {
   EyeOff,
   Lock,
   Type,
-  Unlock
+  Unlock,
 } from 'lucide-react'
 import {
   useContentAndColor,
   useLayerOperations,
   usePropertyPanel,
-  useTypographyControls
+  useTypographyControls,
 } from '../hooks'
 
 export function PropertyPanel() {
   // Get selected layer ID and layers separately to avoid infinite loops
-  const storeSelectedLayerId = useAppStore((state) => state.layers.selectedLayerId)
+  const storeSelectedLayerId = useAppStore(
+    (state) => state.layers.selectedLayerId
+  )
   const storeLayers = useAppStore((state) => state.layers.layers)
   const updateTextLayer = useAppStore((state) => state.updateTextLayer)
-  const toggleLayerVisibility = useAppStore((state) => state.toggleLayerVisibility)
+  const toggleLayerVisibility = useAppStore(
+    (state) => state.toggleLayerVisibility
+  )
   const lockLayer = useAppStore((state) => state.lockLayer)
 
   // Use the main property panel hook
-  const {
-  } = usePropertyPanel()
+  const {} = usePropertyPanel()
 
   // Get the selected layer from store
   const directSelectedLayer = storeLayers.find(
     (layer) => layer.id === storeSelectedLayerId
   )
-
-
-
-
 
   // Use specialized hooks for different functionality
   const { state: contentState, handlers: contentHandlers } = useContentAndColor(
@@ -55,10 +54,8 @@ export function PropertyPanel() {
     updateTextLayer
   )
 
-  const { config: typographyConfig, handlers: typographyHandlers } = useTypographyControls(
-    directSelectedLayer,
-    updateTextLayer
-  )
+  const { config: typographyConfig, handlers: typographyHandlers } =
+    useTypographyControls(directSelectedLayer, updateTextLayer)
 
   const layerOperations = useLayerOperations(
     directSelectedLayer,
@@ -192,11 +189,13 @@ export function PropertyPanel() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {typographyConfig.fontWeights.map((weight: { value: string; label: string }) => (
-                  <SelectItem key={weight.value} value={weight.value}>
-                    {weight.label}
-                  </SelectItem>
-                ))}
+                {typographyConfig.fontWeights.map(
+                  (weight: { value: string; label: string }) => (
+                    <SelectItem key={weight.value} value={weight.value}>
+                      {weight.label}
+                    </SelectItem>
+                  )
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -257,13 +256,17 @@ export function PropertyPanel() {
               <Input
                 type="color"
                 value={contentState.localColor}
-                onChange={(e) => contentHandlers.handleColorChange(e.target.value)}
+                onChange={(e) =>
+                  contentHandlers.handleColorChange(e.target.value)
+                }
                 className="h-8 w-12 rounded border p-1"
                 disabled={directSelectedLayer?.isLocked}
               />
               <Input
                 value={contentState.localColor}
-                onChange={(e) => contentHandlers.handleColorChange(e.target.value)}
+                onChange={(e) =>
+                  contentHandlers.handleColorChange(e.target.value)
+                }
                 className="flex-1"
                 placeholder="#000000"
                 disabled={directSelectedLayer?.isLocked}
@@ -297,7 +300,9 @@ export function PropertyPanel() {
           <div className="flex items-center gap-1">
             <Button
               variant={
-                directSelectedLayer?.alignment === 'left' ? 'default' : 'outline'
+                directSelectedLayer?.alignment === 'left'
+                  ? 'default'
+                  : 'outline'
               }
               size="sm"
               onClick={() => typographyHandlers.handleAlignmentChange('left')}
@@ -308,7 +313,9 @@ export function PropertyPanel() {
             </Button>
             <Button
               variant={
-                directSelectedLayer?.alignment === 'center' ? 'default' : 'outline'
+                directSelectedLayer?.alignment === 'center'
+                  ? 'default'
+                  : 'outline'
               }
               size="sm"
               onClick={() => typographyHandlers.handleAlignmentChange('center')}
@@ -319,7 +326,9 @@ export function PropertyPanel() {
             </Button>
             <Button
               variant={
-                directSelectedLayer?.alignment === 'right' ? 'default' : 'outline'
+                directSelectedLayer?.alignment === 'right'
+                  ? 'default'
+                  : 'outline'
               }
               size="sm"
               onClick={() => typographyHandlers.handleAlignmentChange('right')}
@@ -340,8 +349,12 @@ export function PropertyPanel() {
 
               const layerInfo = {
                 id: `${directSelectedLayer.id.slice(0, 8)}...`,
-                createdAt: new Date(directSelectedLayer.createdAt).toLocaleDateString(),
-                updatedAt: new Date(directSelectedLayer.updatedAt).toLocaleDateString(),
+                createdAt: new Date(
+                  directSelectedLayer.createdAt
+                ).toLocaleDateString(),
+                updatedAt: new Date(
+                  directSelectedLayer.updatedAt
+                ).toLocaleDateString(),
                 dimensions: {
                   width: Math.round(directSelectedLayer.dimensions.width),
                   height: Math.round(directSelectedLayer.dimensions.height),
@@ -365,7 +378,8 @@ export function PropertyPanel() {
                   <div className="flex justify-between">
                     <span>Dimensions:</span>
                     <span>
-                      {layerInfo.dimensions.width} × {layerInfo.dimensions.height}
+                      {layerInfo.dimensions.width} ×{' '}
+                      {layerInfo.dimensions.height}
                     </span>
                   </div>
                 </>
