@@ -38,32 +38,8 @@ export const useCanvasEffects = (
 
   // Sync layers when they change
   useEffect(() => {
-    console.log(
-      '🚀 ~ CanvasEditor ~ isInitializedRef.current:',
-      isInitializedRef.current
-    )
-    console.log(
-      '🚀 ~ CanvasEditor ~ fabricCanvasRef.current:',
-      !!fabricCanvasRef.current
-    )
-    console.log(
-      '🚀 ~ CanvasEditor ~ layers.layers.length:',
-      layers.layers.length
-    )
-    console.log(
-      '🚀 ~ CanvasEditor ~ layers.layerOrder.length:',
-      layers.layerOrder.length
-    )
-
     if (isInitializedRef.current && fabricCanvasRef.current) {
-      console.log(
-        '🚀 ~ CanvasEditor ~ calling syncLayersToCanvas from useEffect'
-      )
       syncLayersToCanvas()
-    } else {
-      console.log(
-        '🚀 ~ CanvasEditor ~ skipping syncLayersToCanvas - not initialized or no canvas'
-      )
     }
   }, [layers.layers, layers.layerOrder, syncLayersToCanvas, isInitializedRef])
 
@@ -75,15 +51,6 @@ export const useCanvasEffects = (
     if (!layers.selectedLayerId && layers.multiSelect.length === 0) {
       const activeObject = fabricCanvasRef.current.getActiveObject()
       if (activeObject) {
-        console.log(
-          '🔧 [LOCK DEBUG] Store indicates no selection. Clearing canvas selection.',
-          {
-            activeObjectType: activeObject.type,
-            activeObjectLayerId: activeObject.data?.layerId,
-            selectedLayerId: layers.selectedLayerId,
-            multiSelectLength: layers.multiSelect.length,
-          }
-        )
         fabricCanvasRef.current.discardActiveObject()
         fabricCanvasRef.current.renderAll()
       }
@@ -92,16 +59,10 @@ export const useCanvasEffects = (
 
   // Sync canvas selection when selectedLayerId changes (from sidebar)
   useEffect(() => {
-    console.log(
-      '🚀 ~ CanvasEditor ~ selectedLayerId changed:',
-      layers.selectedLayerId
-    )
-
     if (!fabricCanvasRef.current) return
 
     // If no layer is selected, clear canvas selection
     if (!layers.selectedLayerId) {
-      console.log('🚀 ~ CanvasEditor ~ clearing canvas selection')
       fabricCanvasRef.current.discardActiveObject()
       fabricCanvasRef.current.renderAll()
       return
@@ -116,33 +77,16 @@ export const useCanvasEffects = (
       .find((obj) => obj.data?.layerId === selectedLayerId)
 
     if (canvasObject) {
-      console.log(
-        '🚀 ~ CanvasEditor ~ selecting object on canvas for layer:',
-        selectedLayerId
-      )
       fabricCanvas.setActiveObject(canvasObject)
       fabricCanvas.renderAll()
-    } else {
-      console.log(
-        '🚀 ~ CanvasEditor ~ no canvas object found for layer:',
-        selectedLayerId
-      )
     }
   }, [layers.selectedLayerId, fabricCanvasRef])
 
   // Sync canvas when history changes (undo/redo)
   useEffect(() => {
-    console.log('🚀 ~ CanvasEditor ~ history changed, syncing canvas')
-
-    if (!fabricCanvasRef.current) {
-      console.log('🚀 ~ CanvasEditor ~ no fabric canvas, skipping history sync')
-      return
-    }
+    if (!fabricCanvasRef.current) return
 
     // Force sync the canvas with the current layer state
-    console.log(
-      '🚀 ~ CanvasEditor ~ calling syncLayersToCanvas from history change'
-    )
     syncLayersToCanvas()
   }, [history.currentIndex, history.steps.length, syncLayersToCanvas])
 
@@ -158,55 +102,13 @@ export const useCanvasEffects = (
 
   // Update canvas properties when they change
   useEffect(() => {
-    console.log(
-      '🚀 ~ CanvasEditor ~ fabricCanvasRef.current:',
-      !!fabricCanvasRef.current
-    )
-    console.log(
-      '🚀 ~ CanvasEditor ~ canvas properties:',
-      JSON.stringify(
-        {
-          dimensions: canvas.dimensions,
-          backgroundColor: canvas.backgroundColor,
-          zoom: canvas.zoom,
-          viewportTransform: canvas.viewportTransform,
-        },
-        null,
-        2
-      )
-    )
-
-    // Add zoom-specific debugging
-    if (canvas.zoom !== undefined) {
-      console.log('🔍 [ZOOM DEBUG] Zoom change detected:', {
-        newZoom: canvas.zoom,
-        timestamp: new Date().toISOString(),
-      })
-    }
-
-    if (!fabricCanvasRef.current) {
-      console.log('🚀 ~ CanvasEditor ~ no fabric canvas, returning')
-      return
-    }
+    if (!fabricCanvasRef.current) return
 
     const fabricCanvas = fabricCanvasRef.current
 
     // Don't update dimensions if we have a background image
     if (fabricCanvas.backgroundImage) {
-      console.log(
-        '🚀 ~ CanvasEditor ~ has background image, skipping dimension update'
-      )
-      // Still apply zoom even with background image
-      console.log('🚀 ~ CanvasEditor ~ applying zoom:', canvas.zoom)
-      const beforeZoom = fabricCanvas.getZoom()
       fabricCanvas.setZoom(canvas.zoom)
-      const afterZoom = fabricCanvas.getZoom()
-      console.log('🔍 [ZOOM DEBUG] Zoom applied:', {
-        requestedZoom: canvas.zoom,
-        beforeZoom,
-        afterZoom,
-        success: Math.abs(afterZoom - canvas.zoom) < 0.01,
-      })
 
       // Update viewport transform to center the zoom
       const center = fabricCanvas.getCenter()
@@ -229,16 +131,7 @@ export const useCanvasEffects = (
     })
 
     fabricCanvas.backgroundColor = canvas.backgroundColor
-    console.log('🚀 ~ CanvasEditor ~ applying zoom:', canvas.zoom)
-    const beforeZoom = fabricCanvas.getZoom()
     fabricCanvas.setZoom(canvas.zoom)
-    const afterZoom = fabricCanvas.getZoom()
-    console.log('🔍 [ZOOM DEBUG] Zoom applied:', {
-      requestedZoom: canvas.zoom,
-      beforeZoom,
-      afterZoom,
-      success: Math.abs(afterZoom - canvas.zoom) < 0.01,
-    })
 
     // Update viewport transform to center the zoom
     const center = fabricCanvas.getCenter()

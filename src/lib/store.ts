@@ -281,6 +281,12 @@ export const useAppStore = create<AppState>()(
         })
 
         get().addHistoryStep('Added text layer')
+
+        // Trigger immediate save for new layers
+        setTimeout(() => {
+          console.log('💾 [LAYER ACTION] Triggering save after adding layer')
+          get().saveDesign()
+        }, 100)
       },
 
       updateTextLayer: (id: string, updates: Partial<TextLayer>) => {
@@ -312,6 +318,12 @@ export const useAppStore = create<AppState>()(
           )
           return newState
         })
+
+        // Trigger immediate save for layer updates
+        setTimeout(() => {
+          console.log('💾 [LAYER ACTION] Triggering save after updating layer')
+          get().saveDesign()
+        }, 100)
       },
 
       removeTextLayer: (id: string) => {
@@ -330,6 +342,12 @@ export const useAppStore = create<AppState>()(
         }))
 
         get().addHistoryStep('Removed text layer')
+
+        // Trigger immediate save for layer removal
+        setTimeout(() => {
+          console.log('💾 [LAYER ACTION] Triggering save after removing layer')
+          get().saveDesign()
+        }, 100)
       },
 
       selectLayer: (id: string | null) => {
@@ -390,6 +408,14 @@ export const useAppStore = create<AppState>()(
         }))
 
         get().addHistoryStep('Reordered layers')
+
+        // Trigger immediate save for layer reordering
+        setTimeout(() => {
+          console.log(
+            '💾 [LAYER ACTION] Triggering save after reordering layers'
+          )
+          get().saveDesign()
+        }, 100)
       },
 
       duplicateLayer: (id: string) => {
@@ -426,6 +452,14 @@ export const useAppStore = create<AppState>()(
           })
 
           get().addHistoryStep('Duplicated layer')
+
+          // Trigger immediate save for layer duplication
+          setTimeout(() => {
+            console.log(
+              '💾 [LAYER ACTION] Triggering save after duplicating layer'
+            )
+            get().saveDesign()
+          }, 100)
         }
       },
 
@@ -437,6 +471,14 @@ export const useAppStore = create<AppState>()(
         get().setMultiSelect([])
 
         get().addHistoryStep(locked ? 'Locked layer' : 'Unlocked layer')
+
+        // Trigger immediate save for layer lock/unlock
+        setTimeout(() => {
+          console.log(
+            '💾 [LAYER ACTION] Triggering save after lock/unlock layer'
+          )
+          get().saveDesign()
+        }, 100)
       },
 
       toggleLayerVisibility: (id: string) => {
@@ -447,6 +489,14 @@ export const useAppStore = create<AppState>()(
           get().addHistoryStep(
             layer.isVisible ? 'Hidden layer' : 'Showed layer'
           )
+
+          // Trigger immediate save for layer visibility toggle
+          setTimeout(() => {
+            console.log(
+              '💾 [LAYER ACTION] Triggering save after visibility toggle'
+            )
+            get().saveDesign()
+          }, 100)
         }
       },
 
@@ -669,6 +719,13 @@ export const useAppStore = create<AppState>()(
           },
         }
 
+        console.log('💾 [SAVE DESIGN] Saving design to localStorage:', {
+          layersCount: layers.layers.length,
+          layerOrder: layers.layerOrder,
+          hasBackgroundImage: !!imageUpload.uploadedImage,
+          design,
+        })
+
         saveToLocalStorage(STORAGE_KEYS.design, design)
       },
 
@@ -678,7 +735,18 @@ export const useAppStore = create<AppState>()(
           null
         ) as SavedDesign | null
 
+        console.log('📂 [LOAD DESIGN] Loading design from localStorage:', {
+          hasDesign: !!design,
+          design,
+        })
+
         if (design) {
+          console.log('📂 [LOAD DESIGN] Restoring design:', {
+            layersCount: design.layers?.length || 0,
+            layerOrder: design.layerOrder,
+            hasBackgroundImage: !!design.backgroundImage,
+          })
+
           set((state) => ({
             layers: {
               ...state.layers,
@@ -738,20 +806,5 @@ export const useAppStore = create<AppState>()(
   )
 )
 
-// Auto-save subscription
-useAppStore.subscribe(
-  (state) => ({
-    layers: state.layers,
-    canvas: state.canvas,
-    imageUpload: state.imageUpload,
-    settings: state.settings,
-  }),
-  (state) => {
-    if (state.settings.autoSave) {
-      // Debounced save
-      setTimeout(() => {
-        useAppStore.getState().saveDesign()
-      }, 1000)
-    }
-  }
-)
+// Auto-save subscription - removed to avoid conflicts with useAutoSave hook
+// The useAutoSave hook handles all auto-saving functionality
