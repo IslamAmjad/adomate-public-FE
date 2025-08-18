@@ -260,11 +260,85 @@ Testing will be implemented at the end of each module development phase:
    - Image cropping and masking
    - Advanced alignment tools
 
+## 🚀 Deployment
+
+### **Netlify Auto-Deployment**
+
+This project is configured for automatic deployment on Netlify from the main branch. Every push to the main branch triggers a new deployment.
+
+#### **Deployment Configuration**
+
+The project includes the following deployment configuration files:
+
+- **`netlify.toml`**: Netlify build configuration
+- **`.nvmrc`**: Node.js version specification (v22)
+- **`next.config.js`**: Next.js build configuration
+
+#### **Build Settings**
+
+```toml
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  HUSKY = "0"
+  NPM_FLAGS = "--legacy-peer-deps"
+  NPM_CONFIG_PRODUCTION = "false"
+  NODE_ENV = "production"
+  NEXT_PUBLIC_APP_VERSION = "1.0.0"
+  NEXT_PUBLIC_GOOGLE_FONTS_API_KEY = "your_api_key_here"
+```
+
+#### **Auto-Deployment Setup**
+
+1. **Connect Repository**: Link your GitHub repository to Netlify
+2. **Build Settings**: Netlify automatically detects Next.js and uses the configuration from `netlify.toml`
+3. **Environment Variables**: Set required environment variables in Netlify dashboard
+4. **Deploy**: Every push to main branch triggers automatic deployment
+
+#### **Deployment Process**
+
+1. **Trigger**: Push to main branch
+2. **Build**: Netlify runs `npm run build` with Node.js 22
+3. **Install**: Dependencies installed with devDependencies included
+4. **Build**: Next.js builds the application
+5. **Deploy**: Built application deployed to Netlify CDN
+
+#### **Environment Variables for Production**
+
+Set these in your Netlify dashboard:
+
+```env
+NEXT_PUBLIC_APP_VERSION=1.0.0
+NEXT_PUBLIC_GOOGLE_FONTS_API_KEY=your_google_fonts_api_key
+```
+
+#### **Deployment Status**
+
+- **Build Status**: Check Netlify dashboard for build logs
+- **Preview Deployments**: Automatic preview deployments for pull requests
+- **Rollback**: Easy rollback to previous deployments
+- **Custom Domain**: Configure custom domain in Netlify settings
+
+### **Manual Deployment**
+
+For manual deployment or other platforms:
+
+```bash
+# Build the application
+npm run build
+
+# Start production server
+npm start
+```
+
 ## 🛠️ Development Setup
 
 ### **Prerequisites**
 
-- Node.js 18+
+- Node.js 22+ (recommended for consistency with deployment)
 - npm or yarn
 - Modern browser with Canvas support
 
@@ -286,6 +360,8 @@ npm run build
 ```
 
 ### **Environment Variables**
+
+Create a `.env` file for local development:
 
 ```env
 NEXT_PUBLIC_APP_VERSION=1.0.0
