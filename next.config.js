@@ -19,8 +19,6 @@ const nextConfig = {
 
     return config;
   },
-  // Enable static exports
-  output: 'standalone',
   // Optimize bundle size
   compress: true,
   poweredByHeader: false,
