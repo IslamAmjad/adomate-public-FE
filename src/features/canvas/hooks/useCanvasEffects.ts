@@ -39,7 +39,10 @@ export const useCanvasEffects = (
   // Sync layers when they change
   useEffect(() => {
     if (isInitializedRef.current && fabricCanvasRef.current) {
-      syncLayersToCanvas()
+      // Small delay to ensure canvas is ready
+      setTimeout(() => {
+        syncLayersToCanvas()
+      }, 10)
     }
   }, [layers.layers, layers.layerOrder, syncLayersToCanvas, isInitializedRef])
 

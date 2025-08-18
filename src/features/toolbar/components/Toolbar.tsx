@@ -67,7 +67,15 @@ export function Toolbar() {
     useSnappingControls()
 
   const handleAddText = () => {
-    const newLayer = createDefaultTextLayer()
+    // Calculate a better position - center of the canvas
+    const centerX = canvas.dimensions.width / 2
+    const centerY = canvas.dimensions.height / 2
+
+    const newLayer = createDefaultTextLayer('Double click to edit', {
+      x: centerX,
+      y: centerY
+    })
+
     addTextLayer(newLayer)
   }
 
