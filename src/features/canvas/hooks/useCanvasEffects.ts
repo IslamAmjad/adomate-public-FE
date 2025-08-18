@@ -152,6 +152,8 @@ export const useCanvasEffects = (
       const cleanupEvents = setupAllEvents()
       return cleanupEvents
     }
+    // Return empty cleanup function when not initialized
+    return () => {}
   }, [setupAllEvents, isInitializedRef])
 
   // Update canvas properties when they change
