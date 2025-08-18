@@ -65,8 +65,7 @@ export const useCanvasEvents = (
     addHistoryStep,
     removeLayer,
   } = useAppStore()
-  const { storeTransformState, debugRotationScaling } =
-    useCanvasTransformState()
+  const { storeTransformState } = useCanvasTransformState()
   const { setScalingFlag, markAsRecentlyModified } = useCanvasScaling()
   const { applySnapping } = useCanvasSnapping()
   const multiSelectionHistoryTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -113,9 +112,6 @@ export const useCanvasEvents = (
         // Store the current visual state of all selected objects
         activeObjects.forEach((obj: any) => {
           if (obj.data?.layerId) {
-            // Debug rotation/scaling before storing
-            debugRotationScaling(obj, 'Before storing pre-edit state')
-
             // Store current properties in the object itself for later restoration
             obj._preEditState = {
               left: obj.left,
@@ -165,11 +161,6 @@ export const useCanvasEvents = (
 
         // Restore all objects from the stored pre-edit selection
         if (preEditSelectionRef.current) {
-          console.log(
-            '🔧 [DEBUG] Restoring from pre-edit selection:',
-            preEditSelectionRef.current
-          )
-
           preEditSelectionRef.current.objects.forEach((item: any) => {
             if (item.layerId !== layerId) {
               // Don't restore the edited object
@@ -177,17 +168,8 @@ export const useCanvasEvents = (
                 .getObjects()
                 .find((o: any) => o.data?.layerId === item.layerId)
               if (obj && item.preEditState) {
-                console.log(
-                  `🔧 [DEBUG] Found object to restore: ${item.layerId}`
-                )
-                // Debug rotation/scaling before restoration
-                debugRotationScaling(obj, `Before restoring ${item.layerId}`)
-
                 // Restore the pre-edit state
                 obj.set(item.preEditState)
-
-                // Debug rotation/scaling after restoration
-                debugRotationScaling(obj, `After restoring ${item.layerId}`)
 
                 // Update the store with the restored properties
                 const layer = layers.layers.find((l) => l.id === item.layerId)
@@ -264,7 +246,7 @@ export const useCanvasEvents = (
         }
       }
     })
-  }, [fabricCanvasRef, updateLayer, debugRotationScaling, layers])
+  }, [fabricCanvasRef, updateLayer, layers])
 
   const setupSelectionEvents = useCallback(() => {
     if (!fabricCanvasRef.current) return
@@ -352,18 +334,10 @@ export const useCanvasEvents = (
       const modifiedObject = e.target as FabricObjectWithData
       if (!modifiedObject) return
 
-      // Debug rotation/scaling on modification
-      debugRotationScaling(modifiedObject, 'Object modified')
-
       // Check if this is an ActiveSelection (multi-selection)
       if (modifiedObject.type === 'activeselection') {
         // Get all objects in the active selection
         const activeObjects = (modifiedObject as any).getObjects()
-
-        // Debug rotation/scaling for each object in multi-selection
-        activeObjects.forEach((obj: any) => {
-          debugRotationScaling(obj, 'Multi-selection modified')
-        })
 
         // Collect all updates first, then apply them in a batch
         const updates: Array<{ layerId: string; updateData: any }> = []
@@ -420,27 +394,12 @@ export const useCanvasEvents = (
             const layerId = obj.data.layerId
             const update = updates.find((u) => u.layerId === layerId)
             if (update) {
-              console.log(`🔧 [MULTI-SELECTION DEBUG] Processing object:`, {
-                layerId,
-                originalScaleX: obj.scaleX,
-                originalScaleY: obj.scaleY,
-                originalFontSize: obj.fontSize,
-                newFontSize: update.updateData.fontSize,
-                originalLeft: obj.left,
-                originalTop: obj.top,
-              })
-
               // Store current transform state
               const currentTransform = {
                 angle: obj.angle || 0,
                 left: obj.left || 0,
                 top: obj.top || 0,
               }
-
-              console.log(
-                `🔧 [MULTI-SELECTION DEBUG] Stored transform:`,
-                currentTransform
-              )
 
               // Update fontSize and reset scale to prevent compounding
               obj.set({
@@ -450,14 +409,6 @@ export const useCanvasEvents = (
                 visible: obj.visible, // Preserve visibility
               })
 
-              console.log(`🔧 [MULTI-SELECTION DEBUG] After fontSize update:`, {
-                fontSize: obj.fontSize,
-                scaleX: obj.scaleX,
-                scaleY: obj.scaleY,
-                left: obj.left,
-                top: obj.top,
-              })
-
               // Restore angle and position
               obj.set({
                 angle: currentTransform.angle,
@@ -465,18 +416,6 @@ export const useCanvasEvents = (
                 top: currentTransform.top,
                 visible: obj.visible, // Preserve visibility
               })
-
-              console.log(
-                `🔧 [MULTI-SELECTION DEBUG] After position restore:`,
-                {
-                  fontSize: obj.fontSize,
-                  scaleX: obj.scaleX,
-                  scaleY: obj.scaleY,
-                  left: obj.left,
-                  top: obj.top,
-                  angle: obj.angle,
-                }
-              )
             }
           }
         })
@@ -484,9 +423,6 @@ export const useCanvasEvents = (
         // Reset scaling flag after a shorter delay for smoother experience
         setTimeout(() => {
           setScalingFlag(false)
-          console.log(
-            `🔧 [SCALING DEBUG] Multi-selection scaling flag reset to false`
-          )
         }, 200)
         fabricCanvas.renderAll()
 
@@ -522,30 +458,12 @@ export const useCanvasEvents = (
         if (hasScaling) {
           setScalingFlag(true)
 
-          console.log(
-            `🔧 [SCALING DEBUG] Processing scaling for single object:`,
-            {
-              layerId: modifiedObject.data?.layerId,
-              originalScaleX: modifiedObject.scaleX,
-              originalScaleY: modifiedObject.scaleY,
-              originalFontSize: (modifiedObject as any).fontSize,
-              newFontSize: fontSize,
-              originalLeft: modifiedObject.left,
-              originalTop: modifiedObject.top,
-            }
-          )
-
           // Store current transform state
           const currentTransform = {
             angle: modifiedObject.angle || 0,
             left: modifiedObject.left || 0,
             top: modifiedObject.top || 0,
           }
-
-          console.log(
-            `🔧 [SCALING DEBUG] Stored transform for single object:`,
-            currentTransform
-          )
 
           // Update fontSize and reset scale to prevent compounding
           if (modifiedObject.set) {
@@ -557,17 +475,6 @@ export const useCanvasEvents = (
             })
           }
 
-          console.log(
-            `🔧 [SCALING DEBUG] After fontSize update for single object:`,
-            {
-              fontSize: (modifiedObject as any).fontSize,
-              scaleX: modifiedObject.scaleX,
-              scaleY: modifiedObject.scaleY,
-              left: modifiedObject.left,
-              top: modifiedObject.top,
-            }
-          )
-
           // Restore angle and position
           if (modifiedObject.set) {
             modifiedObject.set({
@@ -578,26 +485,11 @@ export const useCanvasEvents = (
             })
           }
 
-          console.log(
-            `🔧 [SCALING DEBUG] After position restore for single object:`,
-            {
-              fontSize: (modifiedObject as any).fontSize,
-              scaleX: modifiedObject.scaleX,
-              scaleY: modifiedObject.scaleY,
-              left: modifiedObject.left,
-              top: modifiedObject.top,
-              angle: modifiedObject.angle,
-            }
-          )
-
           fabricCanvas.renderAll()
 
           // Reset scaling flag after a longer delay to prevent sync interference
           setTimeout(() => {
             setScalingFlag(false)
-            console.log(
-              `🔧 [SCALING DEBUG] Single object scaling flag reset to false`
-            )
           }, 500)
         }
 
@@ -647,7 +539,6 @@ export const useCanvasEvents = (
     })
   }, [
     fabricCanvasRef,
-    debugRotationScaling,
     layers,
     updateLayer,
     setScalingFlag,

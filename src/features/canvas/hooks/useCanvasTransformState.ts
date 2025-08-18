@@ -46,20 +46,6 @@ export const useCanvasTransformState = () => {
     return Math.round(baseFontSize * maxScale)
   }, [])
 
-  const debugRotationScaling = useCallback((obj: any, context: string) => {
-    console.log(`🔧 [ROTATION/SCALING DEBUG] ${context}:`, {
-      layerId: obj.data?.layerId,
-      angle: obj.angle,
-      scaleX: obj.scaleX,
-      scaleY: obj.scaleY,
-      left: obj.left,
-      top: obj.top,
-      fontSize: obj.fontSize,
-      width: obj.width,
-      height: obj.height,
-    })
-  }, [])
-
   const debugTransformOperation = useCallback(
     (operation: string, before: any, after: any) => {
       console.log(`🔄 [TRANSFORM DEBUG] ${operation}:`, {
@@ -88,7 +74,6 @@ export const useCanvasTransformState = () => {
     storeTransformState,
     restoreTransformState,
     getEffectiveFontSize,
-    debugRotationScaling,
     debugTransformOperation,
   }
 }

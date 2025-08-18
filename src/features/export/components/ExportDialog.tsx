@@ -1,5 +1,8 @@
 'use client'
 
+import { AlertCircle, CheckCircle, Download, Settings } from 'lucide-react'
+import { useEffect } from 'react'
+
 import { useAppStore } from '@/lib/store'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -12,129 +15,60 @@ import {
 } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Slider } from '@/shared/components/ui/slider'
-import type { ExportOptions } from '@/types'
-import { saveAs } from 'file-saver'
-import html2canvas from 'html2canvas'
-import { AlertCircle, CheckCircle, Download, Settings } from 'lucide-react'
-import { useRef, useState } from 'react'
+import {
+  useExportAction,
+  useExportCanvas,
+  useExportDialog,
+  useExportOptions,
+  useExportPreview,
+} from '../hooks'
 
 export function ExportDialog() {
-  const [exportOptions, setExportOptions] = useState<ExportOptions>({
-    format: 'png',
-    quality: 0.9,
-    scale: 1,
-    backgroundColor: '#ffffff',
-    includeBackground: true,
-    filename: 'adomate-design',
-  })
+  const { canvas, imageUpload } = useAppStore()
 
-  const [isExporting, setIsExporting] = useState(false)
-  const [exportError, setExportError] = useState<string | null>(null)
-  const [exportSuccess, setExportSuccess] = useState(false)
+  // Hooks
+  const {
+    isOpen,
+    handleClose,
+  } = useExportDialog()
 
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const {
+    exportOptions,
+    handleQualityChange,
+    handleScaleChange,
+    handleBackgroundColorChange,
+    handleFilenameChange,
+    qualityPresets,
+    scalePresets,
+  } = useExportOptions()
 
-  const { exportState, setExportState, canvas, imageUpload } =
-    useAppStore()
+  const {
+    downloadCanvas,
+  } = useExportCanvas()
 
-  const isOpen = exportState.isExporting
+  const {
+    previewCanvasRef,
+    setCanvasRef,
+    renderPreview,
+  } = useExportPreview()
 
-  const handleClose = () => {
-    setExportState({ isExporting: false, error: null })
-    setExportError(null)
-    setExportSuccess(false)
-  }
+  const {
+    isExporting,
+    exportError,
+    exportSuccess,
+    handleExport: handleExportAction,
+  } = useExportAction()
 
   const handleExport = async () => {
-    if (!canvasRef.current || !imageUpload.uploadedImage) {
-      setExportError('No canvas or image available for export')
-      return
+    await handleExportAction(exportOptions, downloadCanvas)
+  }
+
+  // Re-render preview when export options change
+  useEffect(() => {
+    if (isOpen) {
+      renderPreview(exportOptions)
     }
-
-    setIsExporting(true)
-    setExportError(null)
-    setExportSuccess(false)
-
-    try {
-      // Get the canvas element
-      const canvasElement = canvasRef.current
-
-      // Configure html2canvas options
-      const options = {
-        scale: exportOptions.scale,
-        backgroundColor: exportOptions.backgroundColor,
-        useCORS: true,
-        allowTaint: true,
-        foreignObjectRendering: true,
-        imageTimeout: 0,
-        logging: false,
-        width: canvas.dimensions.width,
-        height: canvas.dimensions.height,
-      }
-
-      // Capture the canvas
-      const canvasImage = await html2canvas(canvasElement, options)
-
-      // Convert to blob
-      canvasImage.toBlob(
-        (blob) => {
-          if (blob) {
-            // Generate filename with timestamp
-            const timestamp = new Date()
-              .toISOString()
-              .replace(/[:.]/g, '-')
-              .slice(0, -5)
-            const filename = `${exportOptions.filename}-${timestamp}.${exportOptions.format}`
-
-            // Download the file
-            saveAs(blob, filename)
-
-            setExportSuccess(true)
-            setIsExporting(false)
-
-            // Close dialog after a short delay
-            setTimeout(() => {
-              handleClose()
-            }, 2000)
-          } else {
-            throw new Error('Failed to create image blob')
-          }
-        },
-        `image/${exportOptions.format}`,
-        exportOptions.quality
-      )
-    } catch (error) {
-      console.error('Export error:', error)
-      setExportError(error instanceof Error ? error.message : 'Export failed')
-      setIsExporting(false)
-    }
-  }
-
-  const handleQualityChange = (value: number[]) => {
-    setExportOptions((prev) => ({ ...prev, quality: value[0]! / 100 }))
-  }
-
-  const handleScaleChange = (value: number[]) => {
-    setExportOptions((prev) => ({ ...prev, scale: value[0]! / 100 }))
-  }
-
-  const handleBackgroundColorChange = (color: string) => {
-    setExportOptions((prev) => ({ ...prev, backgroundColor: color }))
-  }
-
-  const qualityPresets = [
-    { label: 'Low', value: 0.5 },
-    { label: 'Medium', value: 0.8 },
-    { label: 'High', value: 0.9 },
-    { label: 'Maximum', value: 1.0 },
-  ]
-
-  const scalePresets = [
-    { label: '0.5x', value: 0.5 },
-    { label: '1x', value: 1.0 },
-    { label: '2x', value: 2.0 },
-    { label: '4x', value: 4.0 },
-  ]
+  }, [exportOptions, isOpen, renderPreview])
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -156,7 +90,7 @@ export function ExportDialog() {
             <label className="text-sm font-medium">Preview</label>
             <div className="relative overflow-hidden rounded-lg border border-border bg-muted/20">
               <canvas
-                ref={canvasRef}
+                ref={setCanvasRef}
                 width={canvas.dimensions.width}
                 height={canvas.dimensions.height}
                 className="h-auto max-h-48 w-full object-contain"
@@ -183,12 +117,7 @@ export function ExportDialog() {
               <label className="text-xs text-muted-foreground">Filename</label>
               <Input
                 value={exportOptions.filename}
-                onChange={(e) =>
-                  setExportOptions((prev) => ({
-                    ...prev,
-                    filename: e.target.value,
-                  }))
-                }
+                onChange={(e) => handleFilenameChange(e.target.value)}
                 placeholder="Enter filename..."
                 className="w-full"
               />
@@ -216,12 +145,7 @@ export function ExportDialog() {
                     key={preset.label}
                     variant="outline"
                     size="sm"
-                    onClick={() =>
-                      setExportOptions((prev) => ({
-                        ...prev,
-                        quality: preset.value,
-                      }))
-                    }
+                    onClick={() => handleQualityChange([preset.value * 100])}
                     className="flex-1 text-xs"
                   >
                     {preset.label}
@@ -252,12 +176,7 @@ export function ExportDialog() {
                     key={preset.label}
                     variant="outline"
                     size="sm"
-                    onClick={() =>
-                      setExportOptions((prev) => ({
-                        ...prev,
-                        scale: preset.value,
-                      }))
-                    }
+                    onClick={() => handleScaleChange([preset.value * 100])}
                     className="flex-1 text-xs"
                   >
                     {preset.label}

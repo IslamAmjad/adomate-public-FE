@@ -100,7 +100,6 @@ export function Toolbar() {
 
   const handleExport = () => {
     setExportState({ isExporting: true, error: null })
-    // Export logic will be implemented in ExportDialog
   }
 
   const handleUndo = () => {

@@ -111,6 +111,7 @@ export interface ExportOptions {
 }
 
 export interface ExportState {
+  isOpen: boolean
   isExporting: boolean
   progress: number
   error: string | null

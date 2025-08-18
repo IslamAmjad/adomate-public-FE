@@ -8,7 +8,6 @@ export const useSnappingKeyboardShortcuts = () => {
    * Toggle grid visibility with keyboard shortcut
    */
   const toggleGridVisibility = useCallback(() => {
-    console.log('⌨️ [KEYBOARD] Toggle grid visibility')
     const newShowGrid = !canvas.showGrid
     setCanvas({ ...canvas, showGrid: newShowGrid })
   }, [canvas, setCanvas])
@@ -17,7 +16,6 @@ export const useSnappingKeyboardShortcuts = () => {
    * Toggle grid snapping with keyboard shortcut
    */
   const toggleGridSnapping = useCallback(() => {
-    console.log('⌨️ [KEYBOARD] Toggle grid snapping')
     const newSnapToGrid = !canvas.snapToGrid
     setCanvas({ ...canvas, snapToGrid: newSnapToGrid })
   }, [canvas, setCanvas])
@@ -26,7 +24,6 @@ export const useSnappingKeyboardShortcuts = () => {
    * Toggle center snapping with keyboard shortcut
    */
   const toggleCenterSnapping = useCallback(() => {
-    console.log('⌨️ [KEYBOARD] Toggle center snapping')
     const newSnapToCenter = !canvas.snapToCenter
     setCanvas({ ...canvas, snapToCenter: newSnapToCenter })
   }, [canvas, setCanvas])

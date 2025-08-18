@@ -161,6 +161,7 @@ const defaultImageUploadState: ImageUploadState = {
 
 // Default export state
 const defaultExportState: ExportState = {
+  isOpen: false,
   isExporting: false,
   progress: 0,
   error: null,
