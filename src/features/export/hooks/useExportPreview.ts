@@ -143,105 +143,107 @@ export function useExportPreview() {
 
   // Auto-render when canvas is mounted
   useEffect(() => {
-    if (previewCanvas && imageUpload.uploadedImage) {
-      // Use setTimeout to ensure the canvas is fully ready
-      const timer = setTimeout(() => {
-        const defaultOptions: ExportOptions = {
-          format: 'png',
-          quality: 0.9,
-          scale: 1.0,
-          backgroundColor: '#ffffff',
-          includeBackground: true,
-          filename: 'adomate-design',
-        }
+    if (!previewCanvas || !imageUpload.uploadedImage) {
+      return
+    }
 
-        // Call renderPreview directly with the current canvas element
-        if (previewCanvas && imageUpload.uploadedImage) {
-          const ctx = previewCanvas.getContext('2d')
-          if (!ctx) return
+    // Use setTimeout to ensure the canvas is fully ready
+    const timer = setTimeout(() => {
+      const defaultOptions: ExportOptions = {
+        format: 'png',
+        quality: 0.9,
+        scale: 1.0,
+        backgroundColor: '#ffffff',
+        includeBackground: true,
+        filename: 'adomate-design',
+      }
 
-          // Set canvas dimensions
-          previewCanvas.width = canvas.dimensions.width
-          previewCanvas.height = canvas.dimensions.height
+      // Call renderPreview directly with the current canvas element
+      if (previewCanvas && imageUpload.uploadedImage) {
+        const ctx = previewCanvas.getContext('2d')
+        if (!ctx) return
 
-          // Clear canvas
-          ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height)
+        // Set canvas dimensions
+        previewCanvas.width = canvas.dimensions.width
+        previewCanvas.height = canvas.dimensions.height
 
-          // Set background color
-          ctx.fillStyle = defaultOptions.backgroundColor
-          ctx.fillRect(0, 0, previewCanvas.width, previewCanvas.height)
+        // Clear canvas
+        ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height)
 
-          // Load and draw background image
-          const backgroundImg = new Image()
-          backgroundImg.crossOrigin = 'anonymous'
+        // Set background color
+        ctx.fillStyle = defaultOptions.backgroundColor
+        ctx.fillRect(0, 0, previewCanvas.width, previewCanvas.height)
 
-          backgroundImg.onload = () => {
-            // Draw background image
-            ctx.drawImage(
-              backgroundImg,
-              0,
-              0,
-              previewCanvas.width,
-              previewCanvas.height
-            )
+        // Load and draw background image
+        const backgroundImg = new Image()
+        backgroundImg.crossOrigin = 'anonymous'
 
-            // Draw text layers
-            const sortedLayers = [...layers.layers].sort((a, b) => {
-              const aIndex = layers.layerOrder.indexOf(a.id)
-              const bIndex = layers.layerOrder.indexOf(b.id)
-              return aIndex - bIndex
+        backgroundImg.onload = () => {
+          // Draw background image
+          ctx.drawImage(
+            backgroundImg,
+            0,
+            0,
+            previewCanvas.width,
+            previewCanvas.height
+          )
+
+          // Draw text layers
+          const sortedLayers = [...layers.layers].sort((a, b) => {
+            const aIndex = layers.layerOrder.indexOf(a.id)
+            const bIndex = layers.layerOrder.indexOf(b.id)
+            return aIndex - bIndex
+          })
+
+          for (const layer of sortedLayers) {
+            if (!layer.isVisible) continue
+
+            ctx.save()
+
+            // Set text properties
+            ctx.font = `${layer.fontWeight} ${layer.fontSize}px ${layer.fontFamily}`
+            ctx.fillStyle = layer.color
+            ctx.globalAlpha = layer.opacity
+            ctx.textAlign = layer.alignment as CanvasTextAlign
+
+            // Apply transformations
+            ctx.translate(layer.position.x, layer.position.y)
+            ctx.rotate((layer.rotation * Math.PI) / 180)
+
+            // Handle line height and letter spacing
+            const lines = layer.text.split('\n')
+            const lineHeight = layer.fontSize * layer.lineHeight
+
+            lines.forEach((line, index) => {
+              let x = 0
+              if (layer.alignment === 'center') {
+                x = 0
+              } else if (layer.alignment === 'right') {
+                x = 0
+              }
+
+              // Apply letter spacing
+              if (layer.letterSpacing !== 0) {
+                let currentX = x
+                for (let i = 0; i < line.length; i++) {
+                  ctx.fillText(line[i]!, currentX, index * lineHeight)
+                  currentX +=
+                    ctx.measureText(line[i]!).width + layer.letterSpacing
+                }
+              } else {
+                ctx.fillText(line, x, index * lineHeight)
+              }
             })
 
-            for (const layer of sortedLayers) {
-              if (!layer.isVisible) continue
-
-              ctx.save()
-
-              // Set text properties
-              ctx.font = `${layer.fontWeight} ${layer.fontSize}px ${layer.fontFamily}`
-              ctx.fillStyle = layer.color
-              ctx.globalAlpha = layer.opacity
-              ctx.textAlign = layer.alignment as CanvasTextAlign
-
-              // Apply transformations
-              ctx.translate(layer.position.x, layer.position.y)
-              ctx.rotate((layer.rotation * Math.PI) / 180)
-
-              // Handle line height and letter spacing
-              const lines = layer.text.split('\n')
-              const lineHeight = layer.fontSize * layer.lineHeight
-
-              lines.forEach((line, index) => {
-                let x = 0
-                if (layer.alignment === 'center') {
-                  x = 0
-                } else if (layer.alignment === 'right') {
-                  x = 0
-                }
-
-                // Apply letter spacing
-                if (layer.letterSpacing !== 0) {
-                  let currentX = x
-                  for (let i = 0; i < line.length; i++) {
-                    ctx.fillText(line[i]!, currentX, index * lineHeight)
-                    currentX +=
-                      ctx.measureText(line[i]!).width + layer.letterSpacing
-                  }
-                } else {
-                  ctx.fillText(line, x, index * lineHeight)
-                }
-              })
-
-              ctx.restore()
-            }
+            ctx.restore()
           }
-
-          backgroundImg.src = imageUpload.uploadedImage
         }
-      }, 50) // Small delay to ensure canvas is ready
 
-      return () => clearTimeout(timer)
-    }
+        backgroundImg.src = imageUpload.uploadedImage
+      }
+    }, 50) // Small delay to ensure canvas is ready
+
+    return () => clearTimeout(timer)
   }, [
     previewCanvas,
     imageUpload.uploadedImage,
